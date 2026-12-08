@@ -14,6 +14,13 @@ It uses Google's Cast toolkit for web pages, which only works in Chrome (not Sam
 
 See [pc/README.md](pc/README.md). A small Python app that finds the Chromecast on your network and gives you a remote in the browser.
 
+## Security
+
+- The phone page has no server and no login. It runs only in your browser and only talks to Chromecasts on your own Wi-Fi.
+- It may only load its own files and Google's Cast script (a Content Security Policy enforces this).
+- It depends on Google's Cast script and on this GitHub account. Keep two-factor authentication on for the account.
+- The Chromecast itself has no password on your Wi-Fi. That is how Cast works.
+
 ## Limits
 
 - Casts direct media links only, not web pages like YouTube or Netflix.

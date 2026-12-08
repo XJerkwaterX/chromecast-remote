@@ -1,1 +1,11 @@
-pychromecast>=14.0
+# Exact versions, so an install can't silently pull in a different (possibly compromised) release.
+PyChromecast==14.1.1
+casttube==0.2.1
+protobuf==7.36.2
+zeroconf==0.154.0
+ifaddr==0.2.0
+requests==2.34.2
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.21
+urllib3==2.8.0
