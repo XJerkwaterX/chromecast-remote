@@ -126,7 +126,20 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def request_is_safe(self):
+        """Block other websites from driving the remote (CSRF / DNS rebinding)."""
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+        if host != "localhost" and not all(c.isdigit() or c in ".:" for c in host):
+            return False
+        origin = self.headers.get("Origin")
+        if origin and urlparse(origin).netloc != self.headers.get("Host"):
+            return False
+        return True
+
     def do_GET(self):
+        if not self.request_is_safe():
+            self.send_json({"error": "forbidden"}, 403)
+            return
         if self.path in ("/", "/index.html"):
             raw = PAGE.encode()
             self.send_response(200)
@@ -140,6 +153,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": "not found"}, 404)
 
     def do_POST(self):
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip()
+        if not self.request_is_safe() or ctype != "application/json":
+            self.send_json({"error": "forbidden"}, 403)
+            return
         length = int(self.headers.get("Content-Length") or 0)
         try:
             body = json.loads(self.rfile.read(length) or b"{}")

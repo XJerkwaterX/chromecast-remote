@@ -171,8 +171,10 @@ $('fwd').onclick = () => jump(10);
 
 $('seek').oninput = e => { seeking = true; $('cur').textContent = fmt(+e.target.value); };
 $('seek').onchange = e => { player.currentTime = +e.target.value; ctrl.seek(); seeking = false; };
-$('vol').oninput = e => { changingVol = true; $('volTxt').textContent = e.target.value + '%'; player.volumeLevel = e.target.value / 100; ctrl.setVolumeLevel(); };
-$('vol').onchange = () => { changingVol = false; };
+let volTimer = null;
+const sendVol = () => { volTimer = null; player.volumeLevel = $('vol').value / 100; ctrl.setVolumeLevel(); };
+$('vol').oninput = e => { changingVol = true; $('volTxt').textContent = e.target.value + '%'; if (!volTimer) volTimer = setTimeout(sendVol, 200); };
+$('vol').onchange = () => { clearTimeout(volTimer); sendVol(); changingVol = false; };
 
 $('castBtn').onclick = async () => {
   const url = $('url').value.trim();
